@@ -1,0 +1,56 @@
+<section class="page-section discover-page">
+  <div class="shell">
+    <div class="page-heading page-heading-centered">
+      <span class="eyebrow">Open Library search</span>
+      <h1>Find a book.</h1>
+      <p>Search by title, author, or ISBN. You can edit every imported field before saving.</p>
+    </div>
+
+    <form class="discovery-search" method="get" action="/books/search">
+      <label class="sr-only" for="book-query">Search books</label>
+      <input id="book-query" type="search" name="q" value="<%= query %>" placeholder="Title, author, or ISBN" minlength="2" autofocus />
+      <button class="button button-primary" type="submit">Search</button>
+    </form>
+
+    <% if (!query) { %>
+      <div class="search-suggestions"><span>Examples</span><a href="/books/search?q=Kazuo+Ishiguro">Kazuo Ishiguro</a><a href="/books/search?q=complex+analysis">Complex analysis</a><a href="/books/search?q=Japanese+literature">Japanese literature</a></div>
+      <div class="empty-state discovery-empty"><span class="empty-icon">⌕</span><h2>Search the catalogue, then make the entry yours.</h2><p>BookHi imports basic metadata and cover art. Your notes and reading history stay in your account.</p></div>
+    <% } else if (searchError) { %>
+      <div class="empty-state discovery-error" role="alert">
+        <span class="eyebrow">Search error · <%= searchError.code %></span>
+        <h2>We could not complete that search.</h2>
+        <p><%= searchError.message %></p>
+        <div class="button-row">
+          <% if (searchError.retryable) { %><a class="button button-primary" href="/books/search?q=<%= encodeURIComponent(query) %>">Try again</a><% } %>
+          <a class="button button-secondary" href="/books/new">Add manually</a>
+        </div>
+      </div>
+    <% } else if (results.length === 0) { %>
+      <div class="empty-state"><h2>No matches for “<%= query %>”.</h2><p>Try fewer words, check the spelling, or add the book manually.</p><a class="button button-primary" href="/books/new">Add manually</a></div>
+    <% } else { %>
+      <div class="result-count"><strong><%= results.length %></strong> results for “<%= query %>”</div>
+      <div class="search-results">
+        <% results.forEach((book) => { %>
+          <article class="search-result">
+            <div class="search-cover cover-frame" data-cover-frame>
+              <% const coverSrc = helpers.coverImageUrl(book); %><% if (coverSrc) { %><img data-cover-image src="<%= coverSrc %>" alt="Cover of <%= book.title %>" loading="lazy" /><% } %>
+              <span class="cover-fallback"><%= book.title[0] %></span>
+            </div>
+            <div class="search-result-copy"><span class="result-year"><%= book.publishedYear ?? 'Year unknown' %></span><h2><%= book.title %></h2><% if (book.subtitle) { %><p class="subtitle"><%= book.subtitle %></p><% } %><p>by <strong><%= book.author %></strong></p><% if (book.isbn) { %><span class="isbn">ISBN <%= book.isbn %></span><% } %></div>
+            <form action="/books/draft" method="post" class="result-action">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="title" value="<%= book.title %>" />
+              <input type="hidden" name="author" value="<%= book.author %>" />
+              <input type="hidden" name="subtitle" value="<%= book.subtitle %>" />
+              <input type="hidden" name="coverUrl" value="<%= book.coverUrl ?? '' %>" />
+              <input type="hidden" name="openLibraryKey" value="<%= book.key ?? '' %>" />
+              <input type="hidden" name="isbn" value="<%= book.isbn %>" />
+              <input type="hidden" name="publishedYear" value="<%= book.publishedYear ?? '' %>" />
+              <button class="button button-secondary button-small" type="submit">Use this book</button>
+            </form>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>

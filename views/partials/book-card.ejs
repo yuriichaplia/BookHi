@@ -1,0 +1,34 @@
+<article class="book-card">
+  <% if (publicView) { %>
+    <div class="book-cover cover-frame" data-cover-frame>
+  <% } else { %>
+    <a class="book-cover cover-frame" href="/books/<%= book.id %>" data-cover-frame>
+  <% } %>
+      <% const coverSrc = helpers.coverImageUrl(book); %>
+      <% if (coverSrc) { %>
+        <img data-cover-image src="<%= coverSrc %>" alt="Cover of <%= book.title %>" loading="lazy" />
+      <% } %>
+      <span class="cover-fallback"><%= book.title.slice(0, 1).toUpperCase() %></span>
+      <% if (book.isFavorite) { %><span class="favorite-badge" aria-label="Favorite">♥</span><% } %>
+  <% if (publicView) { %>
+    </div>
+  <% } else { %>
+    </a>
+  <% } %>
+  <div class="book-card-body">
+    <div class="card-meta-row">
+      <span class="status-pill status-<%= book.status %>"><%= helpers.statusLabel(book.status) %></span>
+      <% if (book.rating) { %><span class="rating"><%= Number(book.rating).toFixed(1) %> / 5</span><% } %>
+    </div>
+    <h3><%= book.title %></h3>
+    <p class="book-author"><%= book.author %></p>
+    <% if (book.tags?.length) { %>
+      <div class="tag-row">
+        <% book.tags.slice(0, 3).forEach((tag) => { %><span class="tag"><%= tag %></span><% }) %>
+      </div>
+    <% } %>
+    <% if (!publicView) { %>
+      <a class="text-link" href="/books/<%= book.id %>">Read notes <span aria-hidden="true">→</span></a>
+    <% } %>
+  </div>
+</article>

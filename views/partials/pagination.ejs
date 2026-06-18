@@ -1,0 +1,11 @@
+<% if (meta.pages > 1) { %>
+  <nav class="pagination" aria-label="Pagination">
+    <a class="button button-secondary button-small <%= !meta.hasPrevious ? 'is-disabled' : '' %>"
+       href="<%= meta.hasPrevious ? helpers.pageUrl(basePath, query, meta.previousPage) : '#' %>"
+       aria-disabled="<%= !meta.hasPrevious %>">Previous</a>
+    <span>Page <strong><%= meta.page %></strong> of <strong><%= meta.pages %></strong></span>
+    <a class="button button-secondary button-small <%= !meta.hasNext ? 'is-disabled' : '' %>"
+       href="<%= meta.hasNext ? helpers.pageUrl(basePath, query, meta.nextPage) : '#' %>"
+       aria-disabled="<%= !meta.hasNext %>">Next</a>
+  </nav>
+<% } %>

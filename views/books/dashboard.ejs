@@ -1,0 +1,66 @@
+<section class="page-section">
+  <div class="shell">
+    <div class="page-heading dashboard-heading">
+      <div>
+        <span class="eyebrow">Your reading journal</span>
+        <h1>Hello, <%= currentUser.displayName.split(' ')[0] %>.</h1>
+        <p>Pick up where you left off or add the next book to your shelf.</p>
+      </div>
+      <div class="heading-actions">
+        <a class="button button-secondary" href="/books/search">Find a book</a>
+        <a class="button button-primary" href="/books/new">Add manually</a>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <article class="stat-card stat-card-featured"><span class="stat-label">Library</span><strong><%= stats.total %></strong><span class="stat-note"><%= stats.finished %> finished</span></article>
+      <article class="stat-card"><span class="stat-label">Reading now</span><strong><%= stats.reading %></strong><a href="/books?status=reading">View current books</a></article>
+      <article class="stat-card"><span class="stat-label">Average rating</span><strong><%= stats.averageRating ?? '—' %></strong><span class="stat-note">out of 5</span></article>
+      <article class="stat-card"><span class="stat-label">Favorites</span><strong><%= stats.favorites %></strong><a href="/books?favorite=true">Open favorites</a></article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel panel-large">
+        <div class="panel-heading">
+          <div><span class="eyebrow">Recently updated</span><h2>Back on your desk</h2></div>
+          <a class="text-link" href="/books">Full library →</a>
+        </div>
+        <% if (recentBooks.length === 0) { %>
+          <div class="empty-state compact-empty"><h3>Your shelf is empty.</h3><p>Search for a book or add one manually to begin.</p><a class="button button-primary button-small" href="/books/search">Find a book</a></div>
+        <% } else { %>
+          <div class="recent-list">
+            <% recentBooks.forEach((book) => { %>
+              <a class="recent-book" href="/books/<%= book.id %>">
+                <div class="recent-cover cover-frame" data-cover-frame>
+                  <% const coverSrc = helpers.coverImageUrl(book); %>
+                  <% if (coverSrc) { %><img data-cover-image src="<%= coverSrc %>" alt="" loading="lazy" /><% } %>
+                  <span class="cover-fallback"><%= book.title[0] %></span>
+                </div>
+                <div class="recent-copy"><strong><%= book.title %></strong><span><%= book.author %></span></div>
+                <span class="status-pill status-<%= book.status %>"><%= helpers.statusLabel(book.status) %></span>
+                <span class="recent-arrow" aria-hidden="true">→</span>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <aside class="panel reading-mix">
+        <div class="panel-heading"><div><span class="eyebrow">Breakdown</span><h2>Reading mix</h2></div></div>
+        <% if (statusBreakdown.length === 0) { %>
+          <p class="muted">Status totals will appear after you add books.</p>
+        <% } else { %>
+          <div class="mix-list">
+            <% statusBreakdown.forEach((item) => { %>
+              <div class="mix-item"><div class="mix-label"><span><%= helpers.statusLabel(item.status) %></span><strong><%= item.count %></strong></div><progress class="mix-progress" max="<%= stats.total || 1 %>" value="<%= item.count %>"><%= item.count %></progress></div>
+            <% }) %>
+          </div>
+        <% } %>
+        <div class="profile-prompt">
+          <span class="profile-prompt-label">Public shelf</span>
+          <% if (currentUser.isPublic) { %><p>Only entries you marked public are visible.</p><a class="text-link" href="/u/<%= currentUser.username %>">Preview shelf →</a><% } else { %><p>Publish a small, curated shelf when you are ready.</p><a class="text-link" href="/settings/profile">Set it up →</a><% } %>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

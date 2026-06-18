@@ -1,0 +1,61 @@
+<section class="page-section">
+  <div class="shell settings-grid">
+    <aside class="settings-sidebar">
+      <div class="profile-avatar-large">
+        <% if (currentUser.avatarUrl) { %><img src="<%= currentUser.avatarUrl %>" alt="" referrerpolicy="no-referrer" /><% } else { %><span><%= helpers.initials(currentUser.displayName) %></span><% } %>
+      </div>
+      <h1><%= currentUser.displayName %></h1>
+      <p>@<%= currentUser.username %></p>
+      <nav aria-label="Settings">
+        <a class="is-active" href="/settings/profile">Profile</a>
+        <a href="/books">My library</a>
+        <% if (currentUser.isPublic) { %><a href="/u/<%= currentUser.username %>">View public shelf</a><% } %>
+      </nav>
+    </aside>
+
+    <div class="form-card form-card-wide settings-card">
+      <div class="form-heading">
+        <span class="eyebrow">Account settings</span>
+        <h2>Profile and sharing</h2>
+        <p>Control how your name and selected books appear publicly.</p>
+      </div>
+      <form action="/settings/profile" method="post" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="_method" value="PUT" />
+        <div class="field-row">
+          <div class="field">
+            <label for="displayName">Display name</label>
+            <input id="displayName" name="displayName" value="<%= values.displayName ?? '' %>" maxlength="60" required />
+            <% if (errors.displayName) { %><p class="field-error"><%= errors.displayName %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="username">Public username</label>
+            <div class="input-prefix"><span>bookhi.app/u/</span><input id="username" name="username" value="<%= values.username ?? '' %>" maxlength="24" required /></div>
+            <% if (errors.username) { %><p class="field-error"><%= errors.username %></p><% } %>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bio">Bio <span>280 characters maximum</span></label>
+          <textarea id="bio" name="bio" rows="4" maxlength="280" placeholder="What do you like to read?"><%= values.bio ?? '' %></textarea>
+          <% if (errors.bio) { %><p class="field-error"><%= errors.bio %></p><% } %>
+        </div>
+        <div class="account-fact">
+          <span>Email</span>
+          <strong><%= currentUser.email %></strong>
+          <small><%= currentUser.googleId ? 'Google sign-in connected' : 'Email and password account' %></small>
+        </div>
+        <label class="privacy-toggle">
+          <input type="checkbox" name="isPublic" <%= values.isPublic === true || values.isPublic === 'on' ? 'checked' : '' %> />
+          <span>
+            <strong>Enable my public shelf</strong>
+            <small>Only books individually marked “Public entry” will appear. Everything else remains private.</small>
+          </span>
+        </label>
+        <div class="form-actions">
+          <% if (currentUser.isPublic) { %><a class="button button-secondary" href="/u/<%= currentUser.username %>">Preview shelf</a><% } %>
+          <button class="button button-primary" type="submit">Save profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

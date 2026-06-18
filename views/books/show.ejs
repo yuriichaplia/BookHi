@@ -1,0 +1,78 @@
+<section class="page-section book-detail-section">
+  <div class="shell">
+    <div class="detail-actions-top">
+      <a class="back-link" href="/books">← Back to library</a>
+      <div class="heading-actions">
+        <a class="button button-secondary button-small" href="/books/<%= book.id %>/edit">Edit entry</a>
+        <button class="button button-danger button-small" type="button" data-open-dialog="delete-book-dialog">Delete</button>
+      </div>
+    </div>
+
+    <div class="book-detail-grid">
+      <aside class="detail-cover-column">
+        <div class="detail-cover cover-frame" data-cover-frame>
+          <% const coverSrc = helpers.coverImageUrl(book); %>
+          <% if (coverSrc) { %><img data-cover-image src="<%= coverSrc %>" alt="Cover of <%= book.title %>" /><% } %>
+          <span class="cover-fallback"><%= book.title[0] %></span>
+        </div>
+        <div class="detail-side-meta">
+          <div><span>Status</span><strong class="status-pill status-<%= book.status %>"><%= helpers.statusLabel(book.status) %></strong></div>
+          <div><span>Rating</span><strong><%= helpers.stars(book.rating) %></strong></div>
+          <div><span>Visibility</span><strong><%= book.isPublic ? 'Public entry' : 'Private entry' %></strong></div>
+          <% if (book.isbn) { %><div><span>ISBN</span><strong><%= book.isbn %></strong></div><% } %>
+        </div>
+      </aside>
+
+      <article class="detail-content">
+        <div class="detail-heading">
+          <div class="detail-kickers">
+            <% if (book.isFavorite) { %><span class="favorite-label">♥ Favorite</span><% } %>
+            <% if (book.publishedYear) { %><span><%= book.publishedYear %></span><% } %>
+          </div>
+          <h1><%= book.title %></h1>
+          <% if (book.subtitle) { %><p class="detail-subtitle"><%= book.subtitle %></p><% } %>
+          <p class="detail-author">by <strong><%= book.author %></strong></p>
+          <% if (book.tags?.length) { %><div class="tag-row detail-tags"><% book.tags.forEach((tag) => { %><a class="tag" href="/books?tag=<%= encodeURIComponent(tag) %>"><%= tag %></a><% }) %></div><% } %>
+        </div>
+
+        <% if (book.description) { %>
+          <section class="reading-section">
+            <span class="section-index">About the book</span>
+            <p class="prose"><%= book.description %></p>
+          </section>
+        <% } %>
+
+        <section class="reading-section">
+          <span class="section-index">Reading notes</span>
+          <% if (book.notes) { %><div class="prose prose-preline"><%= book.notes %></div><% } else { %><p class="empty-copy">No reading notes yet. Add the idea you most want to remember.</p><% } %>
+        </section>
+
+        <section class="reading-section">
+          <span class="section-index">Review</span>
+          <% if (book.review) { %><div class="review-quote prose-preline"><%= book.review %></div><% } else { %><p class="empty-copy">You have not written a review for this book.</p><% } %>
+        </section>
+
+        <section class="reading-timeline">
+          <div><span>Started</span><strong><%= helpers.formatDate(book.startedAt) %></strong></div>
+          <div><span>Finished</span><strong><%= helpers.formatDate(book.finishedAt) %></strong></div>
+          <div><span>Added</span><strong><%= helpers.formatDate(book.createdAt) %></strong></div>
+          <div><span>Last updated</span><strong><%= helpers.formatDate(book.updatedAt) %></strong></div>
+        </section>
+      </article>
+    </div>
+  </div>
+</section>
+
+<dialog id="delete-book-dialog" class="confirm-dialog">
+  <form action="/books/<%= book.id %>" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="_method" value="DELETE" />
+    <span class="dialog-icon">!</span>
+    <h2>Delete this journal entry?</h2>
+    <p>“<%= book.title %>” and all of its notes will be permanently removed.</p>
+    <div class="dialog-actions">
+      <button class="button button-quiet" type="button" data-close-dialog>Keep it</button>
+      <button class="button button-danger" type="submit">Delete permanently</button>
+    </div>
+  </form>
+</dialog>

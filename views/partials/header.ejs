@@ -1,0 +1,38 @@
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="/" aria-label="BookHi home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>BookHi</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+      <span></span><span></span>
+      <span class="sr-only">Open navigation</span>
+    </button>
+
+    <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+      <% if (currentUser) { %>
+        <a class="nav-link <%= currentPath === '/dashboard' ? 'is-active' : '' %>" href="/dashboard">Overview</a>
+        <a class="nav-link <%= currentPath.startsWith('/books') && currentPath !== '/books/search' ? 'is-active' : '' %>" href="/books">Library</a>
+        <a class="nav-link <%= currentPath === '/books/search' ? 'is-active' : '' %>" href="/books/search">Find books</a>
+        <div class="account-menu">
+          <a class="avatar-link" href="/settings/profile" aria-label="Profile settings">
+            <% if (currentUser.avatarUrl) { %>
+              <img class="avatar" src="<%= currentUser.avatarUrl %>" alt="" referrerpolicy="no-referrer" />
+            <% } else { %>
+              <span class="avatar avatar-initials"><%= helpers.initials(currentUser.displayName) %></span>
+            <% } %>
+          </a>
+          <form action="/logout" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button class="button button-quiet button-small" type="submit">Log out</button>
+          </form>
+        </div>
+      <% } else { %>
+        <a class="nav-link" href="/#features">How it works</a>
+        <a class="nav-link" href="/login">Log in</a>
+        <a class="button button-primary button-small" href="/register">Create account</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

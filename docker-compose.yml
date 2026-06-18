@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bookhi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - bookhi_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d bookhi']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  setup:
+    build: .
+    environment: &app-env
+      NODE_ENV: production
+      PORT: 3000
+      APP_URL: http://localhost:3000
+      DATABASE_URL: postgres://postgres:postgres@db:5432/bookhi
+      DATABASE_SSL: 'false'
+      SESSION_SECRET: local-docker-secret-change-before-deployment
+      SESSION_COOKIE_SECURE: 'false'
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      LOG_LEVEL: info
+      OPEN_LIBRARY_BASE_URL: ${OPEN_LIBRARY_BASE_URL:-https://openlibrary.org}
+      OPEN_LIBRARY_TIMEOUT_MS: ${OPEN_LIBRARY_TIMEOUT_MS:-8000}
+      OPEN_LIBRARY_MAX_ATTEMPTS: ${OPEN_LIBRARY_MAX_ATTEMPTS:-2}
+      OPEN_LIBRARY_RETRY_BASE_MS: ${OPEN_LIBRARY_RETRY_BASE_MS:-300}
+      TRUST_PROXY: 'false'
+    command: sh -c "node scripts/migrate.js && node scripts/seed.js"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: .
+    environment: *app-env
+    ports:
+      - '3000:3000'
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/health']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  bookhi_data:

@@ -1,0 +1,29 @@
+<section class="public-profile-hero">
+  <div class="shell public-profile-inner">
+    <div class="profile-avatar-large public-avatar">
+      <% if (shelfOwner.avatarUrl) { %><img src="<%= shelfOwner.avatarUrl %>" alt="" referrerpolicy="no-referrer" /><% } else { %><span><%= helpers.initials(shelfOwner.displayName) %></span><% } %>
+    </div>
+    <span class="eyebrow">Public reading shelf</span>
+    <h1><%= shelfOwner.displayName %></h1>
+    <p class="public-username">@<%= shelfOwner.username %></p>
+    <% if (shelfOwner.bio) { %><p class="public-bio"><%= shelfOwner.bio %></p><% } %>
+    <div class="public-stats"><span><strong><%= meta.total %></strong> public books</span><span>Member since <strong><%= new Date(shelfOwner.createdAt).getFullYear() %></strong></span></div>
+  </div>
+</section>
+
+<section class="page-section public-shelf-section">
+  <div class="shell">
+    <div class="section-heading shelf-heading">
+      <div><span class="eyebrow">Selected entries</span><h2>Books worth sharing</h2></div>
+      <% if (!currentUser) { %><a class="button button-primary button-small" href="/register">Create your own shelf</a><% } %>
+    </div>
+    <% if (books.length === 0) { %>
+      <div class="empty-state"><h2>This shelf is still being curated.</h2><p>Check back when the reader has published an entry.</p></div>
+    <% } else { %>
+      <div class="book-grid public-book-grid">
+        <% books.forEach((book) => { %><%- include('../partials/book-card', { book, publicView: true }) %><% }) %>
+      </div>
+      <%- include('../partials/pagination', { meta, basePath: `/u/${shelfOwner.username}`, query: {} }) %>
+    <% } %>
+  </div>
+</section>

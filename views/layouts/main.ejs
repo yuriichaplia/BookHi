@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="BookHi is a private reading journal for notes, reviews, and a shareable bookshelf."
+    />
+    <meta name="theme-color" content="#f5f6f7" />
+    <title><%= title ? `${title} · BookHi` : 'BookHi' %></title>
+    <link rel="icon" href="/images/favicon.svg?v=<%= assetVersion %>" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css?v=<%= assetVersion %>" />
+  </head>
+  <body data-app-version="<%= assetVersion %>">
+    <%- include('../partials/header') %>
+    <%- include('../partials/flash') %>
+    <main id="main-content"><%- body %></main>
+    <%- include('../partials/footer') %>
+    <script src="/js/app.js?v=<%= assetVersion %>" defer></script>
+  </body>
+</html>

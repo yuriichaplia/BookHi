@@ -1,0 +1,59 @@
+<section class="page-section">
+  <div class="shell">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow">Personal collection</span>
+        <h1>My library</h1>
+        <p><%= meta.total %> <%= meta.total === 1 ? 'book' : 'books' %>, organized your way.</p>
+      </div>
+      <div class="heading-actions">
+        <a class="button button-secondary" href="/books/search">Discover</a>
+        <a class="button button-primary" href="/books/new">Add a book</a>
+      </div>
+    </div>
+
+    <form class="filter-bar" method="get" action="/books">
+      <div class="search-field">
+        <label class="sr-only" for="library-search">Search your library</label>
+        <input id="library-search" type="search" name="q" value="<%= filters.search %>" placeholder="Search title, author, or notes" />
+      </div>
+      <select name="status" aria-label="Filter by status">
+        <option value="all">All statuses</option>
+        <% statuses.forEach((status) => { %>
+          <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= helpers.statusLabel(status) %></option>
+        <% }) %>
+      </select>
+      <select name="tag" aria-label="Filter by tag">
+        <option value="">All tags</option>
+        <% tags.forEach((tag) => { %><option value="<%= tag %>" <%= filters.tag === tag ? 'selected' : '' %>><%= tag %></option><% }) %>
+      </select>
+      <select name="sort" aria-label="Sort books">
+        <option value="updated" <%= filters.sort === 'updated' ? 'selected' : '' %>>Recently updated</option>
+        <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Recently added</option>
+        <option value="title" <%= filters.sort === 'title' ? 'selected' : '' %>>Title A–Z</option>
+        <option value="author" <%= filters.sort === 'author' ? 'selected' : '' %>>Author A–Z</option>
+        <option value="rating" <%= filters.sort === 'rating' ? 'selected' : '' %>>Highest rated</option>
+      </select>
+      <label class="checkbox-filter"><input type="checkbox" name="favorite" value="true" <%= filters.favorite ? 'checked' : '' %> /> Favorites only</label>
+      <button class="button button-dark button-small" type="submit">Apply</button>
+      <a class="text-link reset-link" href="/books">Reset</a>
+    </form>
+
+    <% if (books.length === 0) { %>
+      <div class="empty-state">
+        <span class="empty-icon">⌁</span>
+        <h2>No books match this shelf.</h2>
+        <p>Clear the filters, discover a title through Open Library, or add one manually.</p>
+        <div class="empty-actions">
+          <a class="button button-secondary" href="/books">Clear filters</a>
+          <a class="button button-primary" href="/books/search">Discover a book</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="book-grid">
+        <% books.forEach((book) => { %><%- include('../partials/book-card', { book, publicView: false }) %><% }) %>
+      </div>
+      <%- include('../partials/pagination', { meta, basePath: '/books', query: filters }) %>
+    <% } %>
+  </div>
+</section>
